@@ -1,0 +1,62 @@
+Práctica 1: Instalación de Contenedor Nginx (Servidor Web)
+
+# 1. Crear directorio para la persistencia de datos
+sudo mkdir -p /home/website
+
+# 2. Crear la página index.html con los datos del estudiante
+sudo nano /home/website/index.html
+# (Escribir nombre y matrícula, luego Ctrl+O y Ctrl+X)
+
+# 3. Descargar imagen y correr el contenedor
+# Mapeo de puerto 8888 (Host) al 80 (Contenedor)
+sudo docker run -d --name mi-nginx -p 8888:80 -v /home/website:/usr/share/nginx/html nginx
+
+# 4. Abrir puerto en el Firewall de Oracle Linux
+sudo firewall-cmd --permanent --add-port=8888/tcp
+sudo firewall-cmd --reload
+
+# Verificación en navegador: http://192.168.11.128:8888
+
+
+
+==========================================================================================
+
+Práctica 2: Gestión con Portainer (Interfaz Gráfica)
+
+# 1. Crear volumen para la base de datos de Portainer
+sudo docker volume create portainer_data
+
+# 2. Desplegar Portainer con acceso al Socket de Docker
+sudo docker run -d -p 8000:8000 -p 9443:9443 --name portainer \ --restart=always -v /var/run/docker.sock:/var/run/docker.sock \ -v portainer_data:/data portainer/portainer-ce:2.11.1
+
+# 3. Abrir puerto HTTPS en el Firewall
+sudo firewall-cmd --permanent --add-port=9443/tcp
+sudo firewall-cmd --reload
+
+# Verificación en navegador (Usar HTTPS): https://192.168.11.128:9443
+
+
+
+==========================================================================================
+
+Práctica 3: Orquestación con Docker-Compose (WordPress + DB)
+
+# 1. Crear carpeta del proyecto y entrar en ella
+mkdir ~/wordpress_project && cd ~/wordpress_project
+
+# 2. Crear archivo de configuración YAML
+nano docker-compose.yml
+# (Pegar configuración de WordPress y MariaDB)
+
+# 3. Desplegar los servicios en segundo plano
+# Se configuró el puerto 8889 para evitar conflictos de red
+sudo docker compose up -d
+
+# 4. Abrir puerto del servicio en el Firewall
+sudo firewall-cmd --permanent --add-port=8889/tcp
+sudo firewall-cmd --reload
+
+# 5. Comprobar estado de los servicios
+sudo docker compose ps
+
+# Verificación en navegador: http://192.168.11.128:8889
